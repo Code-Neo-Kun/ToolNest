@@ -7,7 +7,7 @@ export function SupportFloatingButton() {
 
   return (
     <a
-      href="https://www.buymeacoffee.com/yourusername"
+      href="https://buymeacoffee.com/uddhavshrimali"
       target="_blank"
       rel="noopener noreferrer"
       onMouseEnter={() => setHovered(true)}

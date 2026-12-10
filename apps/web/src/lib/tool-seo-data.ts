@@ -1247,7 +1247,22 @@ export const TOOL_SEO: Record<string, ToolSeoData> = {
     ],
   },
 
-  // ── New tools ──────────────────────────────────────────────────────────────
+  "pdf-compressor": {
+    metaTitle: "Free PDF Compressor — Optimize & Shrink PDFs Online",
+    metaDescription: "Compress and optimize PDF files directly in your browser without uploading documents. Free, private, no signup required.",
+    h2: "Free Online Browser PDF Compressor",
+    intro: "Reduce PDF overhead by re-packing object streams and stripping redundant metadata directly inside your browser — zero server uploads.",
+    howToUse: [
+      "Upload your PDF document.",
+      "Choose whether to strip redundant document metadata.",
+      "Click Optimize & Compress PDF and download the updated file.",
+    ],
+    whyUse: "Applicants preparing documents for strict portal uploads, students submitting scanned assignments, and professionals sharing lightweight attachments all benefit from zero-upload PDF optimization.",
+    faqs: [
+      { question: "Is my PDF uploaded to a server?", answer: "No. PDF optimization runs locally inside your browser using pdf-lib. Your document never leaves your device." },
+      { question: "Does it strip sensitive metadata?", answer: "Yes, when metadata stripping is enabled, author, creator, producer, and title fields are cleared." },
+    ],
+  },
 
   "jwt-decoder": {
     metaTitle: "Free JWT Decoder — Decode JSON Web Tokens Online | ToolNest",
@@ -1328,6 +1343,57 @@ export const TOOL_SEO: Record<string, ToolSeoData> = {
     ],
   },
 
+  "sitemap-generator": {
+    metaTitle: "Free XML Sitemap Generator — Create sitemap.xml Online",
+    metaDescription: "Generate a valid XML sitemap for Google and Bing indexing in seconds. Paste URLs, choose frequency, and download sitemap.xml.",
+    h2: "Free Online Sitemap.xml Generator",
+    intro: "Build a clean, standards-compliant sitemap.xml file from your page paths in seconds — copy the XML or download it ready to deploy.",
+    howToUse: [
+      "Enter your website's base URL.",
+      "List your site routes or URLs one per line.",
+      "Copy or download the generated sitemap.xml file.",
+    ],
+    whyUse: "Indie developers launching static sites, technical SEOs auditing crawl coverage, and bloggers setting up new domains use XML sitemaps to speed up indexing.",
+    faqs: [
+      { question: "Is any website data sent to a server?", answer: "No. The XML sitemap is built locally in your browser." },
+      { question: "Where should I upload sitemap.xml?", answer: "Place sitemap.xml at your domain root (e.g., https://yourdomain.com/sitemap.xml) and reference it in robots.txt." },
+    ],
+  },
+
+  "og-preview": {
+    metaTitle: "Free Open Graph Preview — Social Link Card Checker",
+    metaDescription: "Preview how your website links render on X/Twitter, Facebook, and LinkedIn, and generate ready-to-paste Open Graph meta tags.",
+    h2: "Free Online Open Graph & Social Card Preview",
+    intro: "Check how your title, description, and preview image look on social feeds and copy clean Open Graph and Twitter Card tags in one place.",
+    howToUse: [
+      "Enter your page title, description, domain, and Open Graph image URL.",
+      "Inspect the live 1.91:1 social card preview.",
+      "Copy the generated <meta> tags into your HTML <head>.",
+    ],
+    whyUse: "Content marketers verify social shares before publishing, developers test OG image crops, and founders polish landing page link cards.",
+    faqs: [
+      { question: "What is the recommended Open Graph image size?", answer: "1200×630 pixels (1.91:1 aspect ratio) displays cleanly across X/Twitter, Facebook, LinkedIn, and Slack." },
+      { question: "Is anything uploaded when previewing?", answer: "No. Preview rendering happens locally in your browser." },
+    ],
+  },
+
+  "income-tax-calculator": {
+    metaTitle: "India Income Tax Calculator — Old vs New Regime Comparison",
+    metaDescription: "Compare Indian Income Tax payable under the New Tax Regime vs Old Tax Regime instantly in your browser. Private and free.",
+    h2: "Free Online India Income Tax Calculator",
+    intro: "Compare your estimated Indian income tax across New and Old Tax Regimes side by side — completely private inside your browser.",
+    howToUse: [
+      "Enter your gross annual income in ₹.",
+      "Enter total Old Regime deductions (80C, 80D, HRA, etc.).",
+      "Compare tax liability and see which regime saves more.",
+    ],
+    whyUse: "Salaried employees evaluate regime selection at financial year start, and freelancers estimate annual tax outflow without sharing salary details online.",
+    faqs: [
+      { question: "Are my income details stored or sent anywhere?", answer: "No. All tax calculations execute locally in your browser." },
+      { question: "Does the calculation include 4% cess?", answer: "Yes, standard deduction and 4% Health & Education Cess are included in the estimates." },
+    ],
+  },
+
   "sip-calculator": {
     metaTitle: "Free SIP Calculator — Systematic Investment Plan Returns | ToolNest",
     metaDescription: "Calculate SIP returns, total invested amount, and estimated wealth gain with a year-by-year growth chart. Free, no signup.",
@@ -1348,4 +1414,20 @@ export const TOOL_SEO: Record<string, ToolSeoData> = {
     ],
   },
 
+  "salary-calculator": {
+    metaTitle: "Free Salary / In-Hand CTC Calculator (India)",
+    metaDescription: "Convert annual CTC into estimated monthly take-home salary after PF, Professional Tax, and estimated TDS.",
+    h2: "Free Online In-Hand Salary Calculator",
+    intro: "Break down annual CTC into estimated monthly in-hand salary after Provident Fund, Professional Tax, and estimated income tax deductions.",
+    howToUse: [
+      "Enter your total annual CTC in ₹.",
+      "Adjust annual employee PF and Professional Tax figures.",
+      "Review monthly gross salary, deductions, and estimated take-home pay.",
+    ],
+    whyUse: "Job seekers evaluate offer letters accurately, and working professionals plan monthly budgets with realistic take-home estimates.",
+    faqs: [
+      { question: "Are my salary numbers sent to any server?", answer: "No. Calculations happen strictly inside your browser." },
+      { question: "Which tax regime is used for TDS estimation?", answer: "The breakdown estimates TDS using New Tax Regime slabs including the ₹75,000 standard deduction and 4% cess." },
+    ],
+  },
 };

@@ -33,12 +33,17 @@ function parseInput(raw: string): Date | null {
 
 export function TimestampConverterTool() {
   const [input, setInput] = useState("");
-  const [nowTs, setNowTs] = useState(() => Math.floor(Date.now() / 1000));
+  const [nowTs, setNowTs] = useState<number | null>(null);
 
   // Tick every second for "current time" display
   useEffect(() => {
-    const id = setInterval(() => setNowTs(Math.floor(Date.now() / 1000)), 1000);
-    return () => clearInterval(id);
+    const update = () => setNowTs(Math.floor(Date.now() / 1000));
+    const timer = setTimeout(update, 0);
+    const id = setInterval(update, 1000);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(id);
+    };
   }, []);
 
   const parsed = useMemo(() => parseInput(input), [input]);
@@ -61,9 +66,9 @@ export function TimestampConverterTool() {
             Current Unix time
           </span>
           <span className="font-mono text-sm text-indigo-600 dark:text-indigo-400">
-            {nowTs}
+            {nowTs ?? "—"}
           </span>
-          <CopyButton text={String(nowTs)} size="sm" />
+          <CopyButton text={nowTs !== null ? String(nowTs) : ""} size="sm" />
           <button
             onClick={loadNow}
             className="ml-auto rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-600 transition-colors dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-indigo-400"

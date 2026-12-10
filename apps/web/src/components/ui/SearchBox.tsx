@@ -1,31 +1,34 @@
 "use client";
-import { useRef, useState, useMemo, useCallback, useEffect } from "react";
+import { useRef, useState, useMemo, useCallback, useEffect, useId } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search, ArrowRight, TrendingUp } from "lucide-react";
 import { searchTools, TOOLS, CATEGORIES } from "@/lib/tools-registry";
 import { cn } from "@/lib/utils";
-import type { ToolDefinition } from "@/lib/tools-registry";
+import type { ToolDefinition, ToolCategory } from "@/lib/tools-registry";
 
 interface SearchBoxProps {
-  /** Placeholder text shown in the input */
   placeholder?: string;
-  /** Extra classes on the root wrapper div */
   className?: string;
-  /** Show a separate Submit button alongside the input (homepage style) */
   showButton?: boolean;
-  /** Auto-focus the input on mount (search page style) */
   autoFocus?: boolean;
-  /** Pre-fill the input with this value (search page) */
   defaultValue?: string;
-  /** Visual size — compact (header) or default */
   size?: "sm" | "md";
 }
 
 const MIN_QUERY_LENGTH = 2;
 const MAX_SUGGESTIONS = 6;
 
-/** Wrap matched portion of text in a <mark> */
+const CATEGORY_PILL_COLORS: Record<ToolCategory, string> = {
+  image: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700/50",
+  text: "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700/50",
+  developer: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-700/50",
+  seo: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-700/50",
+  utility: "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-700/50",
+  finance: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700/50",
+  pdf: "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700/50",
+};
+
 function highlight(text: string, query: string): React.ReactNode {
   if (!query) return text;
   const idx = text.toLowerCase().indexOf(query.toLowerCase());
@@ -33,7 +36,7 @@ function highlight(text: string, query: string): React.ReactNode {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="bg-indigo-100 text-indigo-700 dark:bg-indigo-800/50 dark:text-indigo-300 rounded-sm px-0.5">
+      <mark className="bg-indigo-100 text-indigo-800 dark:bg-indigo-800/60 dark:text-indigo-200 rounded-sm px-0.5">
         {text.slice(idx, idx + query.length)}
       </mark>
       {text.slice(idx + query.length)}
@@ -41,7 +44,6 @@ function highlight(text: string, query: string): React.ReactNode {
   );
 }
 
-/** Popular tools shown when input is focused but empty */
 const POPULAR_SLUGS = TOOLS.filter((t) => t.isPopular).slice(0, 6).map((t) => t.slug);
 
 export function SearchBox({
@@ -53,22 +55,21 @@ export function SearchBox({
   size = "md",
 }: SearchBoxProps) {
   const router = useRouter();
+  const uid = useId();
+  const listboxId = `search-suggestions-${uid}`;
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [query, setQuery] = useState(defaultValue);
   const [focused, setFocused] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
 
-  // Derived suggestion list
   const suggestions: ToolDefinition[] = useMemo(() => {
     const q = query.trim();
     if (q.length < MIN_QUERY_LENGTH) return [];
     return searchTools(q).slice(0, MAX_SUGGESTIONS);
   }, [query]);
 
-  // Popular tools shown when focused with no query
   const popular: ToolDefinition[] = useMemo(() => {
     if (query.trim().length >= MIN_QUERY_LENGTH) return [];
     return TOOLS.filter((t) => POPULAR_SLUGS.includes(t.slug));
@@ -79,7 +80,6 @@ export function SearchBox({
   const dropdownOpen = showSuggestions || showPopular;
   const dropdownItems = showSuggestions ? suggestions : popular;
 
-  // Reset active index whenever dropdown contents change
   useEffect(() => {
     setActiveIdx(-1);
   }, [query, focused]);
@@ -136,16 +136,15 @@ export function SearchBox({
   }, []);
 
   const inputClasses = cn(
-    "w-full rounded-xl border bg-white outline-none transition",
-    "focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100",
-    "dark:bg-slate-800 dark:text-slate-200 dark:focus:bg-slate-800",
+    "w-full rounded-xl border bg-white outline-none transition text-slate-900 placeholder:text-slate-500",
+    "focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20",
+    "dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:bg-slate-800",
     size === "sm"
       ? "border-slate-200 py-2 pl-9 pr-4 text-sm dark:border-slate-700"
       : "border-slate-200 py-3 pl-10 pr-4 text-sm shadow-sm dark:border-slate-700",
   );
 
-  const resolvedPlaceholder =
-    placeholder ?? `Search ${TOOLS.length}+ tools...`;
+  const resolvedPlaceholder = placeholder ?? `Search ${TOOLS.length}+ tools...`;
 
   return (
     <div className={cn("relative", className)}>
@@ -155,17 +154,15 @@ export function SearchBox({
         role="search"
       >
         <div className="relative flex-1">
-          {/* Icon */}
           <Search
-            className={cn(
-              "pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-400",
-              size === "sm" ? "left-3 h-4 w-4" : "left-3 h-4 w-4",
-            )}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 dark:text-slate-400"
+            aria-hidden="true"
           />
 
           <input
             ref={inputRef}
             type="search"
+            role="combobox"
             value={query}
             name="q"
             autoFocus={autoFocus}
@@ -176,9 +173,9 @@ export function SearchBox({
             aria-label="Search tools"
             aria-expanded={dropdownOpen}
             aria-autocomplete="list"
-            aria-controls={dropdownOpen ? "search-suggestions" : undefined}
+            aria-controls={listboxId}
             aria-activedescendant={
-              activeIdx >= 0 ? `suggestion-${activeIdx}` : undefined
+              activeIdx >= 0 ? `${listboxId}-option-${activeIdx}` : undefined
             }
             onChange={(e) => setQuery(e.target.value)}
             onFocus={handleFocus}
@@ -186,31 +183,35 @@ export function SearchBox({
             onKeyDown={handleKeyDown}
           />
 
-          {/* Dropdown */}
           {dropdownOpen && (
             <div
-              className="absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900"
+              className="absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900 text-left"
               role="listbox"
-              id="search-suggestions"
+              id={listboxId}
+              aria-label={showSuggestions ? "Search suggestions" : "Popular tools"}
             >
-              {/* Section header */}
               <div className="flex items-center gap-1.5 border-b border-slate-100 px-4 py-2 dark:border-slate-800">
                 {showSuggestions ? (
-                  <Search className="h-3 w-3 text-slate-400" />
+                  <Search className="h-3 w-3 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 ) : (
-                  <TrendingUp className="h-3 w-3 text-slate-400" />
+                  <TrendingUp className="h-3 w-3 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 )}
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
                   {showSuggestions ? "Suggestions" : "Popular Tools"}
                 </span>
               </div>
 
-              <ul ref={listRef}>
+              <ul>
                 {dropdownItems.map((tool, i) => {
                   const cat = CATEGORIES[tool.category];
                   const isActive = i === activeIdx;
                   return (
-                    <li key={tool.slug} role="option" aria-selected={isActive} id={`suggestion-${i}`}>
+                    <li
+                      key={tool.slug}
+                      role="option"
+                      aria-selected={isActive}
+                      id={`${listboxId}-option-${i}`}
+                    >
                       <Link
                         href={`/tools/${tool.slug}`}
                         onClick={handleSelect}
@@ -218,53 +219,49 @@ export function SearchBox({
                         className={cn(
                           "flex items-center gap-3 px-4 py-2.5 transition-colors",
                           isActive
-                            ? "bg-indigo-50 dark:bg-indigo-900/20"
+                            ? "bg-indigo-50 dark:bg-indigo-900/30"
                             : "hover:bg-slate-50 dark:hover:bg-slate-800/60",
                         )}
                       >
-                        {/* Emoji icon */}
-                        <span className="text-lg leading-none w-6 text-center shrink-0">
+                        <span className="text-lg leading-none w-6 text-center shrink-0" aria-hidden="true">
                           {tool.icon}
                         </span>
 
-                        {/* Name + description */}
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">
+                          <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
                             {showSuggestions
                               ? highlight(tool.name, query.trim())
                               : tool.name}
                           </p>
-                          <p className="text-xs text-slate-400 truncate leading-tight mt-0.5">
+                          <p className="text-xs text-slate-600 dark:text-slate-400 truncate leading-tight mt-0.5">
                             {tool.description}
                           </p>
                         </div>
 
-                        {/* Category badge */}
                         <span
                           className={cn(
                             "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium",
-                            cat.color,
+                            CATEGORY_PILL_COLORS[tool.category],
                           )}
                         >
                           {cat.label.replace(" Tools", "")}
                         </span>
 
-                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-300 dark:text-slate-600" />
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                       </Link>
                     </li>
                   );
                 })}
               </ul>
 
-              {/* Footer — only on suggestions */}
               {showSuggestions && (
                 <button
                   type="submit"
-                  className="flex w-full items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-left text-sm text-indigo-600 hover:bg-indigo-50 dark:border-slate-800 dark:text-indigo-400 dark:hover:bg-indigo-900/20"
+                  className="flex w-full items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-left text-sm text-indigo-700 hover:bg-indigo-50 dark:border-slate-800 dark:text-indigo-400 dark:hover:bg-indigo-900/20"
                 >
-                  <Search className="h-3.5 w-3.5" />
+                  <Search className="h-3.5 w-3.5" aria-hidden="true" />
                   Search all results for{" "}
-                  <span className="font-semibold">"{query.trim()}"</span>
+                  <span className="font-semibold">&ldquo;{query.trim()}&rdquo;</span>
                 </button>
               )}
             </div>
@@ -274,7 +271,7 @@ export function SearchBox({
         {showButton && (
           <button
             type="submit"
-            className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors shrink-0"
+            className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
           >
             Search
           </button>

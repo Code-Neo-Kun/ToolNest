@@ -82,6 +82,15 @@ export default function CategoryIndexPage() {
           );
         })}
       </div>
+
+      <section aria-labelledby="categories-guide-heading" className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900/60">
+        <h2 id="categories-guide-heading" className="text-xl font-bold text-slate-900 dark:text-white">
+          Client-Side Utilities Built for Speed &amp; Privacy
+        </h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          Every category on ToolNest groups fast, zero-upload utilities built with standard browser APIs. Choose a category above to launch PDF processors, image optimizers, developer formatters, SEO previewers, finance calculators, and daily productivity tools without creating an account.
+        </p>
+      </section>
     </div>
   );
 }

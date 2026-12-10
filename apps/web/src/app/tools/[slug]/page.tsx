@@ -13,6 +13,10 @@ export async function generateStaticParams() {
   return TOOLS.map((tool) => ({ slug: tool.slug }));
 }
 
+function stripBrandSuffix(rawTitle: string): string {
+  return rawTitle.replace(/\s*[|\-—]\s*ToolNest\s*$/i, "").trim();
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const tool = getToolBySlug(slug);
@@ -20,10 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const seo = TOOL_SEO[slug];
 
-  // Use hand-crafted SEO copy when available; fall back to dynamic generation.
-  const title = seo?.metaTitle ?? `${tool.name} — Free Online Tool | ToolNest`;
-  const rawDescription = seo?.metaDescription
-    ?? `${tool.description} Free, instant results in your browser — no signup required.`;
+  // RootLayout applies template "%s | ToolNest" — strip any trailing suffix to avoid "| ToolNest | ToolNest"
+  const title = stripBrandSuffix(seo?.metaTitle ?? `${tool.name} — Free Online Tool`);
+  const rawDescription =
+    seo?.metaDescription ??
+    `${tool.description} Free, instant results in your browser — no signup required.`;
   const description = rawDescription.slice(0, 160);
 
   return {
@@ -34,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: `/tools/${tool.slug}`,
     },
     openGraph: {
-      title,
+      title: `${title} | ToolNest`,
       description,
       type: "website",
       images: [

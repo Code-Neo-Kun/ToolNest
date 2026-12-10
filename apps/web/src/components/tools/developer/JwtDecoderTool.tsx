@@ -73,8 +73,8 @@ function JsonBlock({ data }: { data: Record<string, unknown> }) {
 }
 
 function ExpiryBadge({ payload }: { payload: Record<string, unknown> }) {
+  const [now] = useState(() => Math.floor(Date.now() / 1000));
   if (typeof payload.exp !== "number") return null;
-  const now = Math.floor(Date.now() / 1000);
   const expired = payload.exp < now;
   const diff = Math.abs(payload.exp - now);
   const mins = Math.floor(diff / 60);

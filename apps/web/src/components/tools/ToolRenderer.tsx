@@ -160,6 +160,10 @@ const DYNAMIC_TOOLS: Record<string, ToolComponent> = {
     () => import("@/components/tools/developer/RegexTesterTool").then((m) => m.RegexTesterTool),
     { loading: loadingFallback },
   ),
+  "@/components/tools/developer/TimestampConverterTool": dynamic(
+    () => import("@/components/tools/developer/TimestampConverterTool").then((m) => m.TimestampConverterTool),
+    { loading: loadingFallback },
+  ),
   "@/components/tools/seo/MetaTagGeneratorTool": dynamic(
     () => import("@/components/tools/seo/MetaTagGeneratorTool").then((m) => m.MetaTagGeneratorTool),
     { loading: loadingFallback },

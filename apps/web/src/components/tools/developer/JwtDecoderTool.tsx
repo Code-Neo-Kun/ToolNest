@@ -1,136 +1,190 @@
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ToolLayout } from "@/components/layout/ToolLayout";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { getToolBySlug } from "@/lib/tools-registry";
-import { ShieldCheck, AlertCircle, Clock } from "lucide-react";
 
 const tool = getToolBySlug("jwt-decoder")!;
 
-function decodeBase64Url(str: string) {
-  let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
-  while (base64.length % 4) {
-    base64 += "=";
+function base64UrlDecode(str: string): string {
+  // Pad to multiple of 4, replace URL-safe chars
+  const padded = str.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = padded.length % 4;
+  const padded2 = pad ? padded + "=".repeat(4 - pad) : padded;
+  try {
+    return decodeURIComponent(
+      atob(padded2)
+        .split("")
+        .map((c) => "%" + c.charCodeAt(0).toString(16).padStart(2, "0"))
+        .join(""),
+    );
+  } catch {
+    return atob(padded2);
   }
-  return decodeURIComponent(
-    atob(base64)
-      .split("")
-      .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-      .join(""),
+}
+
+function parseJwt(token: string): {
+  header: Record<string, unknown> | null;
+  payload: Record<string, unknown> | null;
+  signature: string;
+  error: string | null;
+} {
+  const parts = token.trim().split(".");
+  if (parts.length !== 3) {
+    return { header: null, payload: null, signature: "", error: "Invalid JWT — must have 3 parts separated by dots." };
+  }
+  try {
+    const header = JSON.parse(base64UrlDecode(parts[0])) as Record<string, unknown>;
+    const payload = JSON.parse(base64UrlDecode(parts[1])) as Record<string, unknown>;
+    return { header, payload, signature: parts[2], error: null };
+  } catch {
+    return { header: null, payload: null, signature: "", error: "Failed to decode JWT — check that the token is valid." };
+  }
+}
+
+function formatTimestamp(value: unknown): string {
+  if (typeof value !== "number") return "";
+  const date = new Date(value * 1000);
+  return ` (${date.toUTCString()})`;
+}
+
+function JsonBlock({ data }: { data: Record<string, unknown> }) {
+  const lines = Object.entries(data).map(([k, v]) => {
+    const isTimestamp = ["exp", "iat", "nbf"].includes(k) && typeof v === "number";
+    const display = JSON.stringify(v);
+    return { key: k, display, hint: isTimestamp ? formatTimestamp(v) : "" };
+  });
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-sm dark:border-slate-700 dark:bg-slate-900 overflow-x-auto">
+      <span className="text-slate-400">{"{"}</span>
+      {lines.map(({ key, display, hint }, i) => (
+        <div key={key} className="ml-4">
+          <span className="text-indigo-600 dark:text-indigo-400">&quot;{key}&quot;</span>
+          <span className="text-slate-500">: </span>
+          <span className="text-emerald-700 dark:text-emerald-400">{display}</span>
+          {hint && <span className="text-slate-400 text-xs">{hint}</span>}
+          {i < lines.length - 1 && <span className="text-slate-400">,</span>}
+        </div>
+      ))}
+      <span className="text-slate-400">{"}"}</span>
+    </div>
+  );
+}
+
+function ExpiryBadge({ payload }: { payload: Record<string, unknown> }) {
+  const [now] = useState(() => Math.floor(Date.now() / 1000));
+  if (typeof payload.exp !== "number") return null;
+  const expired = payload.exp < now;
+  const diff = Math.abs(payload.exp - now);
+  const mins = Math.floor(diff / 60);
+  const hours = Math.floor(diff / 3600);
+  const days = Math.floor(diff / 86400);
+  const label =
+    days > 0 ? `${days}d` : hours > 0 ? `${hours}h` : `${mins}m`;
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+        expired
+          ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+          : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+      }`}
+    >
+      {expired ? `⛔ Expired ${label} ago` : `✅ Valid — expires in ${label}`}
+    </span>
   );
 }
 
 export function JwtDecoderTool() {
   const [token, setToken] = useState("");
-  const [header, setHeader] = useState<string | null>(null);
-  const [payload, setPayload] = useState<string | null>(null);
-  const [expiryInfo, setExpiryInfo] = useState<{ label: string; expired: boolean } | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  const handleDecode = (inputToken: string) => {
-    setToken(inputToken);
-    setError(null);
-    setExpiryInfo(null);
-    if (!inputToken.trim()) {
-      setHeader(null);
-      setPayload(null);
-      return;
-    }
+  const result = useMemo(() => (token.trim() ? parseJwt(token) : null), [token]);
 
-    try {
-      const parts = inputToken.trim().split(".");
-      if (parts.length < 2) {
-        throw new Error("Invalid JWT format. A JWT must have header.payload.signature separated by dots.");
-      }
-
-      const decodedHeader = JSON.parse(decodeBase64Url(parts[0]));
-      const decodedPayload = JSON.parse(decodeBase64Url(parts[1]));
-
-      setHeader(JSON.stringify(decodedHeader, null, 2));
-      setPayload(JSON.stringify(decodedPayload, null, 2));
-
-      if (typeof decodedPayload.exp === "number") {
-        const expMs = decodedPayload.exp * 1000;
-        const expired = Date.now() > expMs;
-        setExpiryInfo({
-          label: `${expired ? "Expired" : "Expires"}: ${new Date(expMs).toUTCString()}`,
-          expired,
-        });
-      }
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to decode JWT token.");
-      setHeader(null);
-      setPayload(null);
-    }
-  };
+  const SAMPLE =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
 
   return (
     <ToolLayout tool={tool}>
-      <div className="space-y-6">
-        <div>
-          <label htmlFor="jwt-input" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-            Encoded JWT Token
-          </label>
+      <div className="space-y-4">
+        <label className="block text-sm text-slate-600 dark:text-slate-300">
+          Paste JWT Token
           <textarea
-            id="jwt-input"
-            rows={4}
             value={token}
-            onChange={(e) => handleDecode(e.target.value)}
-            placeholder="Paste your JWT token here (e.g. eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...)"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500"
+            onChange={(e) => setToken(e.target.value)}
+            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            rows={4}
+            spellCheck={false}
+            className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-sm text-slate-800 outline-none resize-y transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:focus:bg-slate-900"
           />
-        </div>
+        </label>
 
-        {error && (
-          <div role="alert" className="flex items-center gap-2 rounded-xl bg-rose-50 p-3.5 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-400">
-            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {expiryInfo && (
-          <div
-            className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold ${
-              expiryInfo.expired
-                ? "bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
-                : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-            }`}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setToken(SAMPLE)}
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-600 transition-colors dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-indigo-400"
           >
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{expiryInfo.label}</span>
+            Load sample
+          </button>
+          {token && (
+            <button
+              onClick={() => setToken("")}
+              className="text-xs text-slate-400 hover:text-red-500 transition-colors"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+
+        {result?.error && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+            {result.error}
           </div>
         )}
 
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-bold text-xs uppercase tracking-wider text-rose-700 dark:text-rose-400">
-                Header: Algorithm &amp; Type
-              </span>
-              {header && <CopyButton text={header} size="sm" />}
+        {result && !result.error && result.header && result.payload && (
+          <div className="space-y-5">
+            {/* Expiry badge */}
+            <div className="flex items-center gap-3 flex-wrap">
+              <ExpiryBadge payload={result.payload} />
             </div>
-            <pre className="overflow-x-auto font-mono text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap">
-              {header || "// Decoded header will appear here"}
-            </pre>
-          </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-bold text-xs uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
-                Payload: Claims
-              </span>
-              {payload && <CopyButton text={payload} size="sm" />}
+            {/* Header */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  Header
+                </p>
+                <CopyButton text={JSON.stringify(result.header, null, 2)} size="sm" />
+              </div>
+              <JsonBlock data={result.header} />
             </div>
-            <pre className="overflow-x-auto font-mono text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap">
-              {payload || "// Decoded payload will appear here"}
-            </pre>
-          </div>
-        </div>
 
-        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-          <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-          <span>100% browser-side decoding. Your auth tokens are never transmitted to any server.</span>
-        </div>
+            {/* Payload */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  Payload
+                </p>
+                <CopyButton text={JSON.stringify(result.payload, null, 2)} size="sm" />
+              </div>
+              <JsonBlock data={result.payload} />
+            </div>
+
+            {/* Signature */}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">
+                Signature (not verified)
+              </p>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-mono text-sm text-slate-700 break-all dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                {result.signature}
+              </div>
+              <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
+                ⚠️ Signature verification requires the secret key and is intentionally out of scope for a client-side tool.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
     </ToolLayout>
   );

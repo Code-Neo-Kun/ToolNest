@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
@@ -9,12 +8,6 @@ import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { Analytics } from "@vercel/analytics/react";
 import { TOOLS } from "@/lib/tools-registry";
 import { SITE_URL, SITE_NAME, CONTACT_EMAIL } from "@/lib/site-config";
-
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -27,12 +20,22 @@ export const metadata: Metadata = {
   keywords: [
     "free online tools",
     "browser image resizer",
+    "compress image to 50kb",
+    "resize photo in cm",
     "client side image compressor",
+    "merge pdf without upload",
+    "compress pdf online",
     "json formatter",
-    "pdf tools",
+    "jwt decoder offline",
+    "regex tester online",
+    "unix timestamp converter",
     "seo tools",
+    "sitemap generator",
+    "open graph preview",
+    "income tax calculator india",
+    "gst calculator",
+    "sip calculator",
     "developer tools",
-    "finance calculator",
   ],
   alternates: {
     canonical: "/",
@@ -58,6 +61,9 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true },
+  },
+  verification: {
+    google: "google9845a8efe8fbd2e6",
   },
   manifest: "/manifest.json",
   icons: {
@@ -118,9 +124,7 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
-      >
+      <body className="antialiased min-h-screen flex flex-col">
         <ThemeProvider>
           <script
             type="application/ld+json"

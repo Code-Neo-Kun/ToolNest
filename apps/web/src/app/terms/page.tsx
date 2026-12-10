@@ -78,7 +78,25 @@ export default function TermsPage() {
 
         <section>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
-            5. Contact
+            5. Offline PWA &amp; service availability
+          </h2>
+          <p>
+            ToolNest is engineered to run directly in modern desktop and mobile browsers and supports Progressive Web App (PWA) caching where available. Because tools operate locally on your hardware, large PDFs or high-resolution images depend on available device memory. We may add, update, or refine utilities over time without breaking core zero-upload principles.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
+            6. Open-source transparency &amp; accuracy disclaimer
+          </h2>
+          <p>
+            Calculators (including Indian GST, Income Tax, Salary CTC, SIP, EMI, and ROI tools) are provided strictly for estimation and educational planning. Always consult a qualified Chartered Accountant, legal advisor, or official portal specifications before filing compliance returns or formal applications.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
+            7. Contact
           </h2>
           <p>
             Questions about these terms? Email{" "}

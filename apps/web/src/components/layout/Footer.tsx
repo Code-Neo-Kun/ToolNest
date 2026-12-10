@@ -70,9 +70,12 @@ export function Footer() {
             <ul className="mt-3 space-y-2">
               {[
                 { href: "/all-tools", label: "All Tools" },
+                { href: "/category", label: "Tool Categories" },
                 { href: "/blog", label: "Blog & Guides" },
                 { href: "/vs/iloveimg", label: "ToolNest vs iLoveIMG" },
+                { href: "/vs/tinypng", label: "ToolNest vs TinyPNG" },
                 { href: "/vs/imresizer", label: "ToolNest vs ImResizer" },
+                { href: "/vs/ilovepdf", label: "ToolNest vs iLovePDF" },
                 { href: "/support", label: "Support ToolNest" },
                 { href: "/about", label: "About" },
                 { href: "/privacy", label: "Privacy Policy" },

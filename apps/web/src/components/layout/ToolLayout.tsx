@@ -7,6 +7,7 @@ import {
   getRelatedTools,
 } from "@/lib/tools-registry";
 import { TOOL_SEO } from "@/lib/tool-seo-data";
+import { BLOG_POSTS } from "@/lib/blog-data";
 import { SITE_URL, SITE_NAME } from "@/lib/site-config";
 import { ToolCard } from "@/components/ui/ToolCard";
 import { RecentToolTracker } from "@/components/ui/RecentToolTracker";
@@ -54,6 +55,22 @@ export function ToolLayout({
 }: ToolLayoutProps) {
   const category = CATEGORIES[tool.category];
   const relatedTools = getRelatedTools(tool, 4);
+
+  const relatedGuides = BLOG_POSTS.filter(
+    (p) =>
+      p.relatedToolSlug === tool.slug ||
+      p.secondaryToolSlugs?.includes(tool.slug) ||
+      p.categorySlug === tool.category,
+  ).slice(0, 2);
+
+  const comparisonLink =
+    tool.slug === "image-compressor" || tool.slug === "batch-image-compressor"
+      ? { href: "/vs/tinypng", label: "Compare: ToolNest vs TinyPNG" }
+      : tool.category === "image"
+        ? { href: "/vs/iloveimg", label: "Compare: ToolNest vs iLoveIMG" }
+        : tool.category === "pdf"
+          ? { href: "/vs/ilovepdf", label: "Compare: ToolNest vs iLovePDF" }
+          : null;
 
   const seo = TOOL_SEO[tool.slug];
   const howToUse = howToUseProp ?? seo?.howToUse;
@@ -297,9 +314,17 @@ export function ToolLayout({
         {/* Related Tools */}
         {relatedTools.length > 0 && (
           <section className="mt-10">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4">
-              Related Tools
-            </h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                Related Tools
+              </h2>
+              <Link
+                href={`/category/${tool.category}`}
+                className="text-sm font-semibold text-indigo-700 hover:underline dark:text-indigo-400"
+              >
+                All {category.label} →
+              </Link>
+            </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {relatedTools.map((t) => (
                 <ToolCard key={t.slug} tool={t} />
@@ -307,6 +332,60 @@ export function ToolLayout({
             </div>
           </section>
         )}
+
+        {/* Contextual Guides & Cross-Category Internal Linking */}
+        <section className="mt-10 rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6 dark:border-slate-700/70 dark:bg-slate-800/50 space-y-5">
+          {relatedGuides.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Helpful Step-by-Step Guides
+                </h2>
+                <Link href="/blog" className="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-400">
+                  All guides →
+                </Link>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {relatedGuides.map((g) => (
+                  <Link
+                    key={g.slug}
+                    href={`/blog/${g.slug}`}
+                    className="rounded-xl border border-slate-200 bg-white p-3.5 hover:border-indigo-400 transition-colors dark:border-slate-700 dark:bg-slate-900"
+                  >
+                    <span className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-400">
+                      {g.category} · {g.readTime}
+                    </span>
+                    <h3 className="mt-1 text-sm font-semibold text-slate-900 dark:text-white line-clamp-2">
+                      {g.title}
+                    </h3>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-200/80 dark:border-slate-700/60">
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(CATEGORIES).map(([key, cat]) => (
+                <Link
+                  key={key}
+                  href={`/category/${key}`}
+                  className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-400 hover:text-indigo-700 transition-colors dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-400"
+                >
+                  {cat.icon} {cat.label}
+                </Link>
+              ))}
+            </div>
+            {comparisonLink && (
+              <Link
+                href={comparisonLink.href}
+                className="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-400"
+              >
+                {comparisonLink.label} →
+              </Link>
+            )}
+          </div>
+        </section>
       </div>
     </>
   );

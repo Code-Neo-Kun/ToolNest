@@ -36,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "imresizer",
     "imageresizer",
     "ilovepdf",
+    "tinypng",
   ].map((slug) => ({
     url: `${SITE_URL}/vs/${slug}`,
     lastModified: NOW,

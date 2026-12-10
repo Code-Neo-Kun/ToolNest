@@ -4,6 +4,8 @@
 @variant dark (&:is(.dark *));
 
 :root {
+  --font-geist-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --background: #ffffff;
   --foreground: #0f172a;
   --surface: #f8fafc;

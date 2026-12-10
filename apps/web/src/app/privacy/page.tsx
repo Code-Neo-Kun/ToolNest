@@ -107,6 +107,49 @@ export default function PrivacyPage() {
             ))}
           </div>
         </section>
+        <section>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
+            5. How to verify zero uploads yourself
+          </h2>
+          <p className="mb-3">
+            You do not have to take our privacy promise on trust alone. Any browser lets you verify ToolNest&apos;s client-side execution in under ten seconds:
+          </p>
+          <ol className="list-decimal pl-5 space-y-1.5 text-sm sm:text-base">
+            <li>Open your browser Developer Tools (<code>F12</code> or <code>Cmd+Option+I</code>) and switch to the <strong>Network</strong> tab.</li>
+            <li>Clear existing requests, then drop an image, PDF, or JSON payload into any ToolNest utility.</li>
+            <li>Confirm that zero file upload or form-data payload requests leave your machine during processing or download.</li>
+          </ol>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
+            6. Summary of data scopes
+          </h2>
+          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+            <table className="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                  <th className="p-3 font-semibold text-slate-900 dark:text-white">Category</th>
+                  <th className="p-3 font-semibold text-slate-900 dark:text-white">Where it lives</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                <tr>
+                  <td className="p-3 font-medium text-slate-900 dark:text-slate-100">Uploaded images, PDFs, JSON, JWTs, taxes</td>
+                  <td className="p-3 text-slate-600 dark:text-slate-300">Browser RAM only — wiped on tab close</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-slate-900 dark:text-slate-100">Dark mode &amp; recent shortcuts</td>
+                  <td className="p-3 text-slate-600 dark:text-slate-300">Browser localStorage — clears anytime</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-slate-900 dark:text-slate-100">Aggregated route telemetry</td>
+                  <td className="p-3 text-slate-600 dark:text-slate-300">Vercel / Google Analytics page hits only</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
 
       <div className="mt-10 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-wrap gap-4 text-sm">

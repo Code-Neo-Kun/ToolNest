@@ -10,6 +10,14 @@ const functionalCount = TOOLS.filter((t) => t.isFunctional).length;
 export const metadata: Metadata = {
   title: "All Free Online Tools",
   description: `Browse all ${functionalCount}+ free browser-only online tools across ${categoryCount} categories — image resizer, compressor, PDF tools, JSON formatter, SEO, and finance calculators.`,
+  keywords: [
+    "all free online tools",
+    "browser only tools",
+    "no upload pdf tools",
+    "online image resizer and compressor",
+    "developer utilities",
+    "seo and finance calculators",
+  ],
   alternates: {
     canonical: "/all-tools",
   },
@@ -62,7 +70,10 @@ export default function AllToolsPage() {
             All Tools
           </h1>
           <p className="mt-2 text-slate-600 dark:text-slate-400">
-            {TOOLS.length} free browser-only tools across {categories.length} categories
+            {TOOLS.length} free browser-only tools across {categories.length} categories — no signup, no server uploads
+          </p>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Every utility below executes directly on your device using HTML5 Canvas, WebCrypto, or WebAssembly. Jump to a category using the quick filters or launch any tool immediately.
           </p>
         </div>
 
@@ -92,9 +103,12 @@ export default function AllToolsPage() {
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                   {cat.label}
                 </h2>
-                <span className="ml-auto text-sm font-medium text-slate-600 dark:text-slate-400">
-                  {tools.length} tools
-                </span>
+                <Link
+                  href={`/category/${key}`}
+                  className="ml-auto text-sm font-medium text-indigo-700 hover:underline dark:text-indigo-400"
+                >
+                  {tools.length} tools →
+                </Link>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {tools.map((tool) => (

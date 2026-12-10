@@ -149,6 +149,49 @@ export default function SupportPage() {
         </div>
       </div>
 
+      {/* What Support Covers + Free Ways to Help */}
+      <section className="grid gap-6 md:grid-cols-2 mb-10">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-3">
+            Where Voluntary Support Goes
+          </h2>
+          <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" aria-hidden="true" />
+              <span>Domain registration, CDN bandwidth, and reliable static hosting without banner ads.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" aria-hidden="true" />
+              <span>Ongoing browser compatibility testing across desktop and mobile formats.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" aria-hidden="true" />
+              <span>Building new zero-upload utilities for developers, PDFs, images, and finance.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-3">
+            Free Ways to Help ToolNest Grow
+          </h2>
+          <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+            <li>• Bookmark ToolNest or share a helpful tool page with teammates and classmates.</li>
+            <li>• Mention specific workflow bugs or feature requests on GitHub.</li>
+            <li>• Explore our{" "}
+              <Link href="/blog" className="font-semibold text-indigo-700 dark:text-indigo-400 hover:underline">
+                guides &amp; tutorials
+              </Link>{" "}
+              or try{" "}
+              <Link href="/all-tools" className="font-semibold text-indigo-700 dark:text-indigo-400 hover:underline">
+                all 70+ browser tools
+              </Link>
+              .
+            </li>
+          </ul>
+        </div>
+      </section>
+
       {/* Guarantee */}
       <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-700 dark:bg-slate-900 text-center">
         <ShieldCheck className="mx-auto h-8 w-8 text-emerald-600 dark:text-emerald-400 mb-3" aria-hidden="true" />

@@ -136,11 +136,67 @@ export default function AboutPage() {
         </h2>
         <div className="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed">
           <p>
-            Every day developers and creators reach for image compressors, resizers, JSON formatters, and PDF utilities. Too many existing sites bury simple tools under aggressive ads, file caps, or login gates.
+            Every day developers, students, and creators reach for image compressors, passport-photo resizers, JSON formatters, and PDF utilities. Too many existing sites bury simple utilities under aggressive display ads, artificial file caps, or login walls.
           </p>
           <p>
-            ToolNest puts every essential utility in one clean, fast workspace where files stay inside your browser tab. No account required, no server uploads, and full dark mode support.
+            ToolNest puts every essential utility in one clean, fast workspace where files stay inside your browser tab. No account required, no server uploads, and full dark mode support across {TOOLS.length} browser-only tools.
           </p>
+        </div>
+      </section>
+
+      <section className="mb-14">
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-5">
+          How Client-Side Processing Works
+        </h2>
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800 space-y-4">
+          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            Instead of sending your photos, PDFs, or tokens across the network to a backend queue, ToolNest executes operations directly on your device hardware:
+          </p>
+          <ul className="grid gap-3 sm:grid-cols-2 text-sm text-slate-700 dark:text-slate-300">
+            <li className="rounded-xl bg-slate-50 p-3.5 dark:bg-slate-900/70">
+              <strong className="block text-slate-900 dark:text-white">Image Tools</strong>
+              HTML5 Canvas, binary-search quality tuning, EXIF byte stripping, and in-browser segmentation models.
+            </li>
+            <li className="rounded-xl bg-slate-50 p-3.5 dark:bg-slate-900/70">
+              <strong className="block text-slate-900 dark:text-white">PDF Utilities</strong>
+              Client-side page assembly, merging, splitting, cropping, and optimization via pdf-lib.
+            </li>
+            <li className="rounded-xl bg-slate-50 p-3.5 dark:bg-slate-900/70">
+              <strong className="block text-slate-900 dark:text-white">Developer &amp; Security</strong>
+              Pure JavaScript AST/JSON parsers, regex engines, JWT Base64Url inspection, and WebCrypto SHA hashing.
+            </li>
+            <li className="rounded-xl bg-slate-50 p-3.5 dark:bg-slate-900/70">
+              <strong className="block text-slate-900 dark:text-white">SEO &amp; Finance</strong>
+              Pixel-width Canvas measurement, XML/robots generators, and instant GST, SIP, EMI, and tax calculators.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="mb-14">
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-5">
+          Explore All {Object.keys(CATEGORIES).length} Tool Suites
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {Object.entries(CATEGORIES).map(([key, cat]) => {
+            const count = TOOLS.filter((t) => t.category === key).length;
+            return (
+              <Link
+                key={key}
+                href={`/category/${key}`}
+                className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 hover:border-indigo-400 transition-colors dark:border-slate-700 dark:bg-slate-800"
+              >
+                <span className="text-2xl" aria-hidden="true">{cat.icon}</span>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-slate-900 dark:text-white">{cat.label}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">({count})</span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 line-clamp-2">{cat.description}</p>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

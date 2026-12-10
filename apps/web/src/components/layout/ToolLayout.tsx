@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, ArrowRight } from "lucide-react";
+import { ChevronRight, ArrowRight, ShieldCheck } from "lucide-react";
 import {
   type ToolDefinition,
   type ToolCategory,
@@ -7,11 +7,12 @@ import {
   getRelatedTools,
 } from "@/lib/tools-registry";
 import { TOOL_SEO } from "@/lib/tool-seo-data";
+import { SITE_URL, SITE_NAME } from "@/lib/site-config";
 import { ToolCard } from "@/components/ui/ToolCard";
 import { RecentToolTracker } from "@/components/ui/RecentToolTracker";
+import { EmbedModal } from "@/components/ui/EmbedModal";
 import { cn } from "@/lib/utils";
 
-// Same dark-mode-aware badge colors as ToolCard.
 const CATEGORY_BADGE_COLORS: Record<ToolCategory, string> = {
   image:
     "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700/50",
@@ -24,7 +25,7 @@ const CATEGORY_BADGE_COLORS: Record<ToolCategory, string> = {
   utility:
     "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-700/50",
   finance:
-    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700/50",
+    "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700/50",
   pdf:
     "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700/50",
 };
@@ -39,7 +40,6 @@ interface ToolLayoutProps {
   children: React.ReactNode;
   howToUse?: string[];
   faqs?: FAQItem[];
-  /** "Why use this" paragraph naming 2–3 concrete user types — shown above How-to section */
   whyUse?: string;
   className?: string;
 }
@@ -55,8 +55,6 @@ export function ToolLayout({
   const category = CATEGORIES[tool.category];
   const relatedTools = getRelatedTools(tool, 4);
 
-  // Merge per-tool SEO data (from data file) with any inline props.
-  // Inline props take precedence so individual tools can still override.
   const seo = TOOL_SEO[tool.slug];
   const howToUse = howToUseProp ?? seo?.howToUse;
   const faqs = faqsProp ?? seo?.faqs;
@@ -96,7 +94,7 @@ export function ToolLayout({
     "@type": "WebApplication",
     name: tool.name,
     description: tool.description,
-    url: `https://toolnest.app/tools/${tool.slug}`,
+    url: `${SITE_URL}/tools/${tool.slug}`,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript",
@@ -107,8 +105,8 @@ export function ToolLayout({
     },
     provider: {
       "@type": "Organization",
-      name: "ToolNest",
-      url: "https://toolnest.app",
+      name: SITE_NAME,
+      url: SITE_URL,
     },
   };
 
@@ -120,19 +118,19 @@ export function ToolLayout({
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://toolnest.app",
+        item: SITE_URL,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: category.label,
-        item: `https://toolnest.app/category/${tool.category}`,
+        item: `${SITE_URL}/category/${tool.category}`,
       },
       {
         "@type": "ListItem",
         position: 3,
         name: tool.name,
-        item: `https://toolnest.app/tools/${tool.slug}`,
+        item: `${SITE_URL}/tools/${tool.slug}`,
       },
     ],
   };
@@ -143,7 +141,6 @@ export function ToolLayout({
 
   return (
     <>
-      {/* Track visit for "recently used" — client-only, no SSR cost */}
       <RecentToolTracker slug={tool.slug} />
 
       <script
@@ -155,7 +152,7 @@ export function ToolLayout({
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="mb-6 flex items-center gap-1.5 text-sm text-slate-500"
+          className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400"
         >
           <Link
             href="/"
@@ -163,35 +160,41 @@ export function ToolLayout({
           >
             Home
           </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           <Link
             href={`/category/${tool.category}`}
             className="hover:text-indigo-600 dark:hover:text-indigo-400"
           >
             {category.label}
           </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
-          <span className="text-slate-800 dark:text-slate-200">
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="font-medium text-slate-900 dark:text-slate-100">
             {tool.name}
           </span>
         </nav>
 
         {/* Title */}
         <div className="mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-3xl" role="img" aria-label={tool.name}>
-              {tool.icon}
-            </span>
-            <span
-              className={cn(
-                "rounded-full border px-2.5 py-0.5 text-xs font-medium",
-                CATEGORY_BADGE_COLORS[tool.category],
-              )}
-            >
-              {category.icon} {category.label}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-3xl" role="img" aria-label={tool.name}>
+                {tool.icon}
+              </span>
+              <span
+                className={cn(
+                  "rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                  CATEGORY_BADGE_COLORS[tool.category],
+                )}
+              >
+                {category.icon} {category.label}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800/50 dark:text-emerald-300">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Runs locally in browser
+              </span>
+            </div>
+            <EmbedModal toolSlug={tool.slug} toolName={tool.name} />
           </div>
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {tool.name}
           </h1>
           <p className="mt-2 text-lg text-slate-600 dark:text-slate-400">
@@ -199,20 +202,20 @@ export function ToolLayout({
           </p>
         </div>
 
-        {/* Tool */}
+        {/* Tool Workspace */}
         <div
           className={cn(
-            "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800",
+            "rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800",
             className,
           )}
         >
           {children}
         </div>
 
-        {/* What's next — post-completion prompt */}
+        {/* What's next */}
         {relatedTools.length > 0 && (
-          <div className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50/60 px-5 py-4 dark:border-indigo-900/40 dark:bg-indigo-950/20">
-            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400 mb-3">
+          <div className="mt-6 rounded-xl border border-indigo-200/70 bg-indigo-50/70 px-5 py-4 dark:border-indigo-900/40 dark:bg-indigo-950/20">
+            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 mb-3">
               What&apos;s next?
             </p>
             <div className="flex flex-wrap gap-2">
@@ -220,11 +223,11 @@ export function ToolLayout({
                 <Link
                   key={t.slug}
                   href={`/tools/${t.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-indigo-400 hover:text-indigo-600 transition-colors dark:bg-slate-800 dark:border-indigo-800 dark:text-slate-300 dark:hover:text-indigo-400"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:border-indigo-400 hover:text-indigo-700 transition-colors dark:bg-slate-800 dark:border-indigo-800 dark:text-slate-200 dark:hover:text-indigo-300"
                 >
-                  <span className="text-base leading-none">{t.icon}</span>
+                  <span className="text-base leading-none" aria-hidden="true">{t.icon}</span>
                   {t.name}
-                  <ArrowRight className="h-3 w-3 text-slate-400" />
+                  <ArrowRight className="h-3 w-3 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 </Link>
               ))}
             </div>
@@ -234,16 +237,15 @@ export function ToolLayout({
         {/* How to use */}
         {howToUse && howToUse.length > 0 && (
           <section className="mt-10" aria-label="How to use">
-            {/* SEO content block — visible copy for search snippet & rich results */}
-            <div className="mb-6 rounded-xl border border-slate-100 bg-slate-50 px-5 py-5 dark:border-slate-700/60 dark:bg-slate-800/40">
+            <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 px-5 py-5 dark:border-slate-700/60 dark:bg-slate-800/40">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
                 {h2}
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                 {intro}
               </p>
               {whyUse && (
-                <p className="mt-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="mt-3 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                   {whyUse}
                 </p>
               )}
@@ -255,10 +257,10 @@ export function ToolLayout({
             <ol className="space-y-3">
               {howToUse.map((step, i) => (
                 <li key={i} className="flex gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
                     {i + 1}
                   </span>
-                  <span className="text-slate-600 dark:text-slate-400 pt-0.5">
+                  <span className="text-slate-700 dark:text-slate-300 pt-0.5">
                     {step}
                   </span>
                 </li>
@@ -273,7 +275,7 @@ export function ToolLayout({
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4">
               Frequently Asked Questions
             </h2>
-            <div className="space-y-4">
+            <div className="space-y-3">
               {faqs.map((faq, i) => (
                 <details
                   key={i}
@@ -281,9 +283,9 @@ export function ToolLayout({
                 >
                   <summary className="flex cursor-pointer items-center justify-between gap-3 px-5 py-4 font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700/50 list-none">
                     {faq.question}
-                    <ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-90" />
+                    <ChevronRight className="h-4 w-4 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-90 shrink-0" aria-hidden="true" />
                   </summary>
-                  <div className="px-5 pb-4 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <div className="px-5 pb-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                     {faq.answer}
                   </div>
                 </details>

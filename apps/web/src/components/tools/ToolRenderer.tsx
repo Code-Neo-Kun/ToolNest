@@ -263,6 +263,38 @@ const TOOL_LOADERS: Record<string, () => Promise<ToolComponent>> = {
     import("@/components/tools/pdf/PdfOrganizeTool").then(
       (mod) => mod.PdfOrganizeTool,
     ),
+  "@/components/tools/pdf/PdfCompressorTool": () =>
+    import("@/components/tools/pdf/PdfCompressorTool").then(
+      (mod) => mod.PdfCompressorTool,
+    ),
+  "@/components/tools/developer/JwtDecoderTool": () =>
+    import("@/components/tools/developer/JwtDecoderTool").then(
+      (mod) => mod.JwtDecoderTool,
+    ),
+  "@/components/tools/developer/RegexTesterTool": () =>
+    import("@/components/tools/developer/RegexTesterTool").then(
+      (mod) => mod.RegexTesterTool,
+    ),
+  "@/components/tools/seo/SitemapGeneratorTool": () =>
+    import("@/components/tools/seo/SitemapGeneratorTool").then(
+      (mod) => mod.SitemapGeneratorTool,
+    ),
+  "@/components/tools/seo/OgPreviewTool": () =>
+    import("@/components/tools/seo/OgPreviewTool").then(
+      (mod) => mod.OgPreviewTool,
+    ),
+  "@/components/tools/finance/IncomeTaxCalculatorTool": () =>
+    import("@/components/tools/finance/IncomeTaxCalculatorTool").then(
+      (mod) => mod.IncomeTaxCalculatorTool,
+    ),
+  "@/components/tools/finance/SipCalculatorTool": () =>
+    import("@/components/tools/finance/SipCalculatorTool").then(
+      (mod) => mod.SipCalculatorTool,
+    ),
+  "@/components/tools/finance/SalaryCalculatorTool": () =>
+    import("@/components/tools/finance/SalaryCalculatorTool").then(
+      (mod) => mod.SalaryCalculatorTool,
+    ),
 };
 
 export default function ToolRenderer({ componentPath }: ToolRendererProps) {
